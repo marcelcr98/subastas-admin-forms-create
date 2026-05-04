@@ -1,0 +1,95 @@
+<form class="form-section__form" nzLayout="vertical" nz-form [formGroup]="step2">
+  <div class="subtitle">
+    <div class="subtitle__content">
+      <h2 class="subtitle__text">Asignar perfil</h2>
+      <p class="text text--small text--right"><span class="text text--alert">(*)</span> Campos obligatorios</p>
+    </div>
+    <hr class="subtitle__divider" />
+  </div>
+
+  <section nz-row [nzGutter]="16" class="form-section__fields">
+    <div nz-col [nzSpan]="24">
+      <nz-form-item>
+        <nz-form-label for="perfil">Perfiles <span class="text text--alert">*</span></nz-form-label>
+        <nz-form-control [nzErrorTip]="perfilesErrorTpl">
+          <nz-select class="input tag-select" formControlName="idsPerfiles" nzMode="multiple" nzPlaceHolder="Por favor seleccione un perfil">
+            @for (item of profiles(); track item.id) {
+              <nz-option [nzLabel]="item.nombre" [nzValue]="item.id"></nz-option>
+            }
+          </nz-select>
+
+          <ng-template #perfilesErrorTpl let-control>
+            @if (control.errors?.["required"]) {
+              <p class="text text--small text--alert text--error">El campo es requerido</p>
+            }
+          </ng-template>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+  </section>
+
+  <div class="subtitle">
+    <div class="subtitle__content">
+      <h2 class="subtitle__text">Asignar rol</h2>
+      <p class="text text--small text--right"><span class="text text--alert">(*)</span> Campos obligatorios</p>
+    </div>
+    <hr class="subtitle__divider" />
+  </div>
+
+  <section nz-row [nzGutter]="16" class="form-section__fields">
+    <div nz-col [nzSpan]="24">
+      <nz-form-item>
+        <nz-form-label for="rol">Roles funcionales <span class="text text--alert">*</span></nz-form-label>
+        <nz-form-control [nzErrorTip]="rolesErrorTpl">
+          <nz-select class="input tag-select" formControlName="idsRolesFuncionales" nzMode="multiple" nzPlaceHolder="Por favor seleccione un rol">
+            @for (item of roles(); track item.idRolfuncional) {
+              <nz-option [nzLabel]="item.nombreRol" [nzValue]="item.idRolfuncional"></nz-option>
+            }
+          </nz-select>
+
+          <ng-template #rolesErrorTpl let-control>
+            @if (control.errors?.["required"]) {
+              <p class="text text--small text--alert text--error">El campo es requerido</p>
+            }
+          </ng-template>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+  </section>
+
+  <div class="subtitle">
+    <div class="subtitle__content">
+      <h2 class="subtitle__text">Previsualizacion de permisos asignados</h2>
+    </div>
+    <hr class="subtitle__divider" />
+  </div>
+
+  <section nz-row [nzGutter]="[16, 4]" class="form-section__fields">
+    @for (opcion of opciones; track opcion.id) {
+      <div nz-col [nzSpan]="12">
+        <div class="sub-subtitle">
+          <h3 class="sub-subtitle__text">{{ opcion.titulo }}</h3>
+          <hr class="subtitle__divider" />
+        </div>
+
+        <div class="checkbox-list checkbox-list--col">
+          @for (accion of opcion.acciones; track accion.uid) {
+            <span
+              nz-checkbox
+              class="checkbox-list__checkbox"
+              [nzChecked]="
+                isChecked({
+                  idOpcion: opcion.id,
+                  idAccion: accion.tipoAccion,
+                })
+              "
+              [nzDisabled]="true"
+            >
+              <p class="text">{{ accion.nombre }}</p>
+            </span>
+          }
+        </div>
+      </div>
+    }
+  </section>
+</form>

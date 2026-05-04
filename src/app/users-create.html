@@ -1,0 +1,57 @@
+<section class="form-section">
+  <div class="form-section__spacer"></div>
+
+  <div class="form-section__content" [@stepAnimation]>
+    <app-user-step1 [step1]="step1" [hidden]="currentStep !== 0" [@stepAnimation]="currentStep === 0 ? 'visible' : 'hidden'" />
+    <app-user-step2
+      [step2]="step2"
+      [idEmpresa]="idEmpresa"
+      [hidden]="currentStep !== 1"
+      [@stepAnimation]="currentStep === 1 ? 'visible' : 'hidden'"
+    />
+  </div>
+
+  <div class="progress-bar-container">
+    <div
+      class="progress-bar"
+      [@progressAnimation]="{
+        value: currentStep,
+        params: { step1Width: 50, step2Width: 100 },
+      }"
+    ></div>
+  </div>
+
+  <div class="form-section__footer">
+    <div nz-flex nzJustify="space-between" nzAlign="center" class="form-section__btn-container">
+      <div class="btn-back">
+        <button nz-button class="btn-back__button" nzType="default" nzShape="circle" (click)="back()">
+          <nz-icon nzType="left"></nz-icon>
+        </button>
+        <span nz-typography>
+          <span class="btn-back__text btn-back--info"> Paso {{ currentStep + 1 }} </span>
+          de 2
+        </span>
+      </div>
+
+      <button nz-button nzType="primary" nzSize="large" nzShape="round" class="btn btn--primary" [disabled]="!canProceed" (click)="next()">
+        {{ currentStep === 0 ? "Siguiente" : "Guardar" }}
+      </button>
+    </div>
+  </div>
+</section>
+
+<ng-template #successNotification let-notification let-data="data">
+  <div class="notification">
+    <span class="notification__text"> El usuario {{ usuarioCreado }} ha sido creado con éxito. </span>
+    <div class="notification__actions">
+      <div class="notification__separator"></div>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #warningNotification let-notification let-data="data">
+  <div class="notification">
+    <span class="notification__text"> {{ data.message }}</span>
+    <div class="notification__actions"></div>
+  </div>
+</ng-template>

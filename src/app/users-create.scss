@@ -1,0 +1,139 @@
+.form-section {
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: start;
+  flex-wrap: nowrap;
+
+  &__spacer {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    border-bottom: 2px solid #e8e8e8;
+    width: 100%;
+    height: 77px;
+  }
+
+  &__content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem;
+    padding-top: 45px;
+  }
+
+  &__footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 1000;
+    width: 100%;
+    height: 100px;
+  }
+
+  &__btn-container {
+    height: 100%;
+    display: flex;
+    padding: 0 8rem;
+  }
+}
+
+.btn-back {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  &__button {
+    border: 2px solid #E7ECF2 !important;
+  }
+
+  &__text {
+    text-transform: uppercase;
+    font-weight: 700;
+    font-size: 14px;
+    color: #2D3B54;
+  }
+
+  &--info {
+    color: #2563eb;
+  }
+}
+
+.btn {
+  padding: 9px 20px;
+  height: 40px;
+  min-width: 150px;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 20px;
+
+  &--primary:not([disabled]) {
+    background-color: #36b24a;
+    border-color: #36b24a;
+    color: white;
+  }
+
+  &--primary[disabled] {
+    background-color: #D6D6D6;
+    border-color: #D6D6D6;
+    color: #666666;
+  }
+}
+
+.progress-bar-container {
+  width: 100%;
+  height: 4px;
+  background-color: #f0f0f0;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  background-color: #36b24a;
+  width: 0;
+}
+
+.notification {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  &__text {
+    flex: 1;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__button {
+    background-color: #5c9960;
+    color: white;
+    text-transform: capitalize;
+    border: none;
+  }
+
+  &__separator {
+    height: 20px;
+    width: 1px;
+    background-color: white;
+    opacity: 0.6;
+    margin: 0 8px;
+  }
+}
+::ng-deep .custom-notification .ant-notification-notice-close {
+  top: 9px !important;
+  color: #ffffff !important;
+}
+
+::ng-deep .custom-notification .ant-notification-notice-message {
+  margin-bottom: 0px !important;
+}
+
+::ng-deep .custom-notification .ant-notification-notice-content {
+  margin-right: 10px !important;
+}

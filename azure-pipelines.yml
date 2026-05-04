@@ -1,0 +1,128 @@
+trigger:
+  branches:
+    include:
+      - develop
+      - qa
+      - uat
+      - main
+
+variables:
+  - ${{ if eq(variables['build.SourceBranchName'], 'develop') }}:
+      - group: subastas-front-dev
+      - name: angularConfig
+        value: development
+  - ${{ if eq(variables['build.SourceBranchName'], 'qa') }}:
+      - group: subastas-front-qa
+      - name: angularConfig
+        value: qa
+  - ${{ if eq(variables['build.SourceBranchName'], 'uat') }}:
+      - group: subastas-front-uat
+      - name: angularConfig
+        value: uat
+  - ${{ if eq(variables['build.SourceBranchName'], 'main') }}:
+      - group: subastas-front-main
+      - name: angularConfig
+        value: production
+
+pool:
+  vmImage: ubuntu-latest
+
+stages:
+  - stage: Run_Mend_WhiteSource
+    displayName: "Analisys Whitesource"
+    jobs:
+      - job: Mend_WhiteSource
+        condition: and(succeeded(), eq(variables['build.SourceBranchName'], 'develop'))
+        displayName: Mend_WhiteSource
+        steps: # Prepare Analysis Configuration task
+          - task: WhiteSource@21
+            displayName: Run Mend (formerly WhiteSource) scan
+            inputs:
+              cwd: "$(System.DefaultWorkingDirectory)"
+              projectName: "$(Build.Repository.Name)"
+
+  - stage: SonarCloud
+    displayName: Run Code Analysis
+    dependsOn: Run_Mend_WhiteSource
+    jobs:
+      - job: Sonarqube
+        condition: and(succeeded(), eq(variables['build.SourceBranchName'], 'develop'))
+        displayName: Sonarqube
+        steps:
+        - task: SonarQubePrepare@7
+          inputs:
+            SonarQube: $(SonarQubeServiceConnectionName)
+            scannerMode: 'CLI'
+            configMode: 'manual'
+            cliProjectKey: 'Cod_276_-_Proyecto_Subastas_3.0_subastas-front-admin-forms-create-users_34cdd63a-864e-4091-a07c-b84427707485'
+            cliProjectName: 'subastas-front-admin-forms-create-users'
+            cliSources: 'src'
+            extraProperties: |
+                sonar.qualitygate.wait=true
+                sonar.qualitygate.timeout=300
+                sonar.sources=src
+                sonar.coverage.exclusions=**
+        - task: SonarQubeAnalyze@7
+        - task: SonarQubePublish@7
+          inputs:
+            pollingTimeoutSec: '300'
+
+  - stage: Build_Dev_2
+    displayName: Build and push stage
+    jobs:
+    - job: Build
+      displayName: Build
+      steps:
+      - task: NodeTool@0
+        inputs:
+          versionSpec: '22.x'
+        displayName: 'Install Node.js'
+      - script: |
+          # Inyección de clave secreta por entorno
+          if [ "$(angularConfig)" = "development" ]; then
+            sed -i "s/__OCP_APIM_SUBSCRIPTION_KEY__/$(OCP_APIM_DEV)/g" src/environments/environment.dev.ts
+          elif [ "$(angularConfig)" = "qa" ]; then
+            sed -i "s/__OCP_APIM_SUBSCRIPTION_KEY__/$(OCP_APIM_QA)/g" src/environments/environment.qa.ts
+          elif [ "$(angularConfig)" = "uat" ]; then
+            sed -i "s/__OCP_APIM_SUBSCRIPTION_KEY__/$(OCP_APIM_UAT)/g" src/environments/environment.uat.ts
+          elif [ "$(angularConfig)" = "production" ]; then
+            sed -i "s/__OCP_APIM_SUBSCRIPTION_KEY__/$(OCP_APIM_PRD)/g" src/environments/environment.prd.ts
+          fi
+        displayName: 'Inject API Key Secret'
+      - script: |
+          npm install
+          npx ng build --configuration=$(angularConfig)
+        displayName: 'Install and Build - Angular'
+      - task: AzureCLI@2
+        displayName: Temporary Allow Public Access
+        inputs:
+          azureSubscription: $(serviceConnectionName)
+          scriptType: 'bash'
+          scriptLocation: 'inlineScript'
+          inlineScript: |
+            az storage account update --resource-group $(resourceGroup) --name $(accountStorage) --default-action Allow
+            az storage account update --resource-group $(resourceGroup) --name $(accountStorage) --default-action Allow
+
+      - task: AzureCLI@2
+        displayName: Azure Storage Batch Delete Upload Web
+        inputs:
+          azureSubscription: $(serviceConnectionName)
+          scriptType: 'pscore'
+          scriptLocation: 'inlineScript'
+          inlineScript: |
+            az storage account show -n $(accountStorage) --query networkRuleSet
+            az storage blob upload-batch -s $(System.DefaultWorkingDirectory)/dist -d '$web/$(Build.Repository.Name)' --overwrite --account-name $(accountStorage) --auth-mode login
+      
+      
+      - task: AzureCLI@2
+        displayName: Turn off Public Access
+        inputs:
+          azureSubscription: $(serviceConnectionName)
+          scriptType: 'bash'
+          scriptLocation: 'inlineScript'
+          inlineScript: |
+            az storage account update --resource-group $(resourceGroup) --name $(accountStorage) --default-action Allow
+        #while IFS= read -r line; do
+        #      az storage account network-rule add --resource-group $(resourceGroup) --account-name $(accountStorage) --ip-address "$line"
+        #     done < network.txt
+        #    az storage account update --resource-group $(resourceGroup) --name $(accountStorage) --default-action Deny
